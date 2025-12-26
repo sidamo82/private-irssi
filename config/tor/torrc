@@ -1,0 +1,8 @@
+# Tor configuration
+# Simple setup for IRC anonymity
+
+# SOCKS port for connections
+SocksPort 127.0.0.1:9050
+
+# Minimal logging
+Log notice file /var/log/tor/notices.log

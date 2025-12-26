@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  irssi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: private-irssi
+    container_name: irssi-tor-proxy
+    stdin_open: true
+    tty: true
+    
+    # Environment variables
+    environment:
+      - ENABLE_TOR=true
+      - ENABLE_PRIVOXY=true
+      - ENABLE_PROXYCHAINS=true
+      - USE_CUSTOM_CONFIG=true
+      - CONFIG_DIR=/config
+      - TERM=xterm-256color
+    
+    # Volume mounts - Configuration
+    volumes:
+      # Mount config subdirectories (optional - uses defaults if not provided)
+      - ./config/tor:/config/tor
+      - ./config/privoxy:/config/privoxy
+      - ./config/proxychains:/config/proxychains
+      - ./config/irssi:/config/irssi
+      
+      # Persist irssi data and configuration
+      - irssi-data:/home/irssi/.irssi
+      
+      # Optional: Mount logs for persistence
+      - tor-logs:/var/log/tor
+      - privoxy-logs:/var/log/privoxy
+    
+    # Start command - defaults to 'irssi' mode
+    # Change to 'bash' for interactive bash access
+    command: irssi
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Network settings
+    networks:
+      - irssi-network
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Named volumes for data persistence
+volumes:
+  irssi-data:
+    driver: local
+  tor-logs:
+    driver: local
+  privoxy-logs:
+    driver: local
+
+# Network configuration
+networks:
+  irssi-network:
+    driver: bridge
